@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kanjoos Tech — Intelligent Software, Maximum Value</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Karla:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #101010;
+    --border: #1e1e1e;
+    --amber: #FFB800;
+    --amber-dim: #c48f00;
+    --teal: #0ed2c8;
+    --text: #e8e4d8;
+    --muted: #6b6860;
+    --white: #f5f2ea;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Karla', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--amber);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,184,0,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 4rem;
+    border-bottom: 1px solid transparent;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(8,8,8,0.92);
+    border-color: var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--amber); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--amber); }
+  .nav-cta {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--amber);
+    padding: 0.6rem 1.4rem;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: #ffd04d; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 4rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,184,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,184,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift {
+    0% { background-position: 0 0; }
+    100% { background-position: 60px 60px; }
+  }
+
+  .hero-noise {
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,184,0,0.08) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    animation: pulse 6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:0.8} 50%{transform:scale(1.1);opacity:1} }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--amber);
+    margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: ''; width: 28px; height: 1px; background: var(--amber);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 7vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--white);
+    max-width: 900px;
+    opacity: 0; animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+  h1 .highlight {
+    color: var(--amber);
+    display: inline-block;
+    position: relative;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 420px;
+    line-height: 1.65;
+    margin-top: 2rem;
+    opacity: 0; animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; align-items: center;
+    margin-top: 2.5rem;
+    opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--bg); background: var(--amber);
+    padding: 0.9rem 2.2rem;
+    text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+
+  .btn-ghost {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 0.6rem;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost svg { transition: transform 0.2s; }
+  .btn-ghost:hover svg { transform: translateX(4px); }
+
+  .hero-stats {
+    position: absolute; right: 4rem; bottom: 5rem;
+    display: flex; flex-direction: column; gap: 2rem;
+    opacity: 0; animation: fadeUp 0.8s ease 1s forwards;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem; font-weight: 800;
+    color: var(--white); line-height: 1;
+  }
+  .stat-num span { color: var(--amber); }
+  .stat-label {
+    font-size: 0.72rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--amber);
+    padding: 0.75rem 0;
+    overflow: hidden;
+    display: flex;
+  }
+  .ticker-track {
+    display: flex; gap: 3rem;
+    white-space: nowrap;
+    animation: tickerMove 20s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--bg);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .ticker-dot { width: 5px; height: 5px; background: var(--bg); border-radius: 50%; }
+  @keyframes tickerMove { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* SECTIONS */
+  section { padding: 7rem 4rem; }
+
+  .section-label {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--amber);
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-label::before {
+    content: ''; width: 24px; height: 1px; background: var(--amber);
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800; letter-spacing: -0.03em;
+    line-height: 1; color: var(--white);
+  }
+
+  /* SERVICES */
+  #services { background: var(--surface); }
+  .services-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-end; margin-bottom: 4rem;
+    gap: 2rem;
+  }
+  .services-desc {
+    max-width: 340px;
+    font-size: 0.95rem; font-weight: 300;
+    color: var(--muted); line-height: 1.7;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .service-card {
+    background: var(--surface);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+    cursor: none;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; background: var(--amber);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .service-card:hover { background: #141414; }
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.15em; color: var(--amber);
+    margin-bottom: 2rem;
+  }
+  .service-icon {
+    width: 44px; height: 44px; margin-bottom: 1.5rem;
+    color: var(--amber); opacity: 0.85;
+  }
+  .service-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.8rem;
+    line-height: 1.2;
+  }
+  .service-card p {
+    font-size: 0.88rem; font-weight: 300;
+    color: var(--muted); line-height: 1.7;
+  }
+  .service-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    margin-top: 1.5rem;
+  }
+  .tag {
+    font-size: 0.68rem; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber-dim);
+    border: 1px solid rgba(255,184,0,0.2);
+    padding: 0.2rem 0.6rem;
+  }
+
+  /* ABOUT */
+  #about {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center;
+  }
+  .about-visual {
+    position: relative; height: 500px;
+  }
+  .about-box {
+    position: absolute;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .about-box.main {
+    inset: 0; display: flex; align-items: center;
+    justify-content: center;
+  }
+  .circuit {
+    width: 260px; height: 260px;
+    position: relative;
+  }
+  .circuit-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(255,184,0,0.15);
+    animation: spin 12s linear infinite;
+  }
+  .circuit-ring:nth-child(1) { inset: 0; }
+  .circuit-ring:nth-child(2) { inset: 25px; animation-direction: reverse; animation-duration: 8s; }
+  .circuit-ring:nth-child(3) { inset: 55px; animation-duration: 15s; }
+  .circuit-dot {
+    position: absolute; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--amber);
+    top: -4px; left: 50%; transform: translateX(-50%);
+  }
+  .circuit-center {
+    position: absolute; inset: 85px;
+    background: rgba(255,184,0,0.06);
+    border-radius: 50%;
+    border: 1px solid rgba(255,184,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .circuit-center svg { color: var(--amber); width: 32px; height: 32px; }
+  @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+
+  .float-badge {
+    position: absolute;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1rem 1.2rem;
+  }
+  .float-badge.b1 { bottom: 30px; left: -20px; }
+  .float-badge.b2 { top: 30px; right: -20px; }
+  .badge-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem; font-weight: 800;
+    color: var(--amber); line-height: 1;
+  }
+  .badge-desc {
+    font-size: 0.7rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  .about-content h2 { margin-bottom: 1.5rem; }
+  .about-content p {
+    font-size: 0.95rem; font-weight: 300;
+    color: var(--muted); line-height: 1.8;
+    margin-bottom: 1rem;
+  }
+  .about-pillars {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-top: 2rem;
+  }
+  .pillar {
+    padding: 1.2rem;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .pillar:hover { border-color: rgba(255,184,0,0.3); }
+  .pillar-icon { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .pillar h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.3rem;
+  }
+  .pillar p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin: 0; }
+
+  /* PROCESS */
+  #process { background: var(--surface); }
+  .process-header { text-align: center; margin-bottom: 4rem; }
+  .process-header h2 { margin: 0 auto 1rem; }
+  .process-desc {
+    font-size: 0.95rem; color: var(--muted); font-weight: 300;
+    max-width: 460px; margin: 0 auto; line-height: 1.7;
+  }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 0; position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute; top: 2rem; left: 12.5%; right: 12.5%;
+    height: 1px; background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  }
+  .step {
+    padding: 0 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .step-num {
+    width: 4rem; height: 4rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 800;
+    color: var(--amber);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative; z-index: 1;
+    transition: all 0.3s;
+  }
+  .step:hover .step-num {
+    background: var(--amber); color: var(--bg);
+    border-color: var(--amber);
+  }
+  .step h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.7rem;
+  }
+  .step p {
+    font-size: 0.82rem; color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* CTA */
+  #cta {
+    background: var(--amber);
+    padding: 6rem 4rem;
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 3rem;
+  }
+  #cta h2 {
+    color: var(--bg);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    max-width: 600px;
+  }
+  #cta h2 span { text-decoration: underline; text-decoration-thickness: 3px; }
+  .cta-actions { display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; flex-shrink: 0; }
+  .btn-dark {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--amber); background: var(--bg);
+    padding: 0.9rem 2.2rem;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-dark:hover { background: #1a1a1a; }
+  .cta-note {
+    font-size: 0.78rem; color: rgba(8,8,8,0.55);
+    letter-spacing: 0.03em;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 4rem;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+  }
+  .footer-brand {}
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.2rem;
+    color: var(--white); margin-bottom: 1rem;
+    display: block;
+  }
+  .footer-logo span { color: var(--amber); }
+  .footer-tagline {
+    font-size: 0.82rem; color: var(--muted);
+    line-height: 1.65; max-width: 240px;
+  }
+  .footer-socials {
+    display: flex; gap: 0.75rem; margin-top: 1.5rem;
+  }
+  .social-link {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); text-decoration: none;
+    font-size: 0.75rem; font-weight: 700;
+    transition: all 0.2s;
+  }
+  .social-link:hover { border-color: var(--amber); color: var(--amber); }
+
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--white); margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.65rem; }
+  .footer-col a {
+    font-size: 0.82rem; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--amber); }
+
+  .footer-bottom {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 1.2rem 4rem;
+    display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .footer-bottom p {
+    font-size: 0.75rem; color: var(--muted);
+  }
+  .footer-bottom span { color: var(--amber); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Responsive */
+  @media(max-width:900px){
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    #hero { padding: 0 2rem 3rem; }
+    section { padding: 5rem 2rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    #about { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { height: 320px; }
+    .process-steps { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .process-steps::before { display: none; }
+    #cta { flex-direction: column; }
+    footer { grid-template-columns: 1fr 1fr; padding: 3rem 2rem; }
+    .services-header { flex-direction: column; }
+    .hero-stats { position: static; flex-direction: row; margin-top: 2.5rem; gap: 2.5rem; }
+    .stat { text-align: left; }
+    footer { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">Kanjoos<span>.</span>tech</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Get a Quote</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-tag">Est. 2024 &nbsp;·&nbsp; AI-First Technology Company</div>
+
+  <h1>
+    Smart Tech.<br/>
+    <span class="highlight">Maximum</span><br/>
+    Value.
+  </h1>
+
+  <p class="hero-sub">
+    We build intelligent software, enterprise platforms, and AI-powered products — without the agency bloat. Kanjoos with your budget, generous with results.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#services" class="btn-primary">Explore Services</a>
+    <a href="#about" class="btn-ghost">
+      Our Story
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">50<span>+</span></div>
+      <div class="stat-label">Projects Shipped</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">98<span>%</span></div>
+      <div class="stat-label">Client Retention</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">12<span>x</span></div>
+      <div class="stat-label">Avg ROI</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker">
+    <div class="ticker-item"><span class="ticker-dot"></span> Artificial Intelligence</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> AI-Powered Apps</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Software Development</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Enterprise Web Applications</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Strategic Consulting</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Machine Learning</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Cloud Architecture</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Digital Transformation</div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item"><span class="ticker-dot"></span> Artificial Intelligence</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> AI-Powered Apps</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Software Development</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Enterprise Web Applications</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Strategic Consulting</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Machine Learning</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Cloud Architecture</div>
+    <div class="ticker-item"><span class="ticker-dot"></span> Digital Transformation</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-label">What We Do</div>
+      <h2>Our Core<br/>Services</h2>
+    </div>
+    <p class="services-desc">
+      From intelligence layers to full-stack enterprise platforms — we cover the entire spectrum of modern software with a lean, expert team.
+    </p>
+  </div>
+
+  <div class="services-grid reveal">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+      </svg>
+      <h3>Artificial Intelligence</h3>
+      <p>Custom LLM integrations, intelligent automation, NLP systems, and AI strategy that delivers measurable business outcomes.</p>
+      <div class="service-tags">
+        <span class="tag">LLM</span><span class="tag">NLP</span><span class="tag">AutoML</span><span class="tag">RAG</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01M8 6h8M8 10h8M8 14h5"/>
+      </svg>
+      <h3>AI-Powered Apps</h3>
+      <p>End-to-end AI product development — from concept to deployment. Intelligent apps that learn, adapt, and scale with your users.</p>
+      <div class="service-tags">
+        <span class="tag">Chatbots</span><span class="tag">Vision</span><span class="tag">Analytics</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+      </svg>
+      <h3>Software Development</h3>
+      <p>Clean, scalable, maintainable code. From MVPs to production-grade platforms — we build software that stands the test of time.</p>
+      <div class="service-tags">
+        <span class="tag">React</span><span class="tag">Node</span><span class="tag">Python</span><span class="tag">Go</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>
+      </svg>
+      <h3>Enterprise Web Apps</h3>
+      <p>Complex multi-tenant platforms, ERP integrations, and mission-critical enterprise applications built for reliability at scale.</p>
+      <div class="service-tags">
+        <span class="tag">SaaS</span><span class="tag">ERP</span><span class="tag">Microservices</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+      </svg>
+      <h3>Strategic Consulting</h3>
+      <p>Technology audits, digital transformation roadmaps, and hands-on advisory from engineers who've actually shipped product.</p>
+      <div class="service-tags">
+        <span class="tag">Roadmap</span><span class="tag">Audit</span><span class="tag">Strategy</span>
+      </div>
+    </div>
+
+    <div class="service-card" style="background:rgba(255,184,0,0.04)">
+      <div class="service-num" style="color:var(--muted)">06</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--muted)">
+        <path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+      </svg>
+      <h3 style="color:var(--muted)">Cloud & DevOps</h3>
+      <p style="color:#444">Infrastructure as code, CI/CD pipelines, and cloud-native architecture on AWS, GCP, and Azure.</p>
+      <div class="service-tags">
+        <span class="tag" style="opacity:0.4">AWS</span><span class="tag" style="opacity:0.4">K8s</span><span class="tag" style="opacity:0.4">Terraform</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-box main">
+      <div class="circuit">
+        <div class="circuit-ring"><div class="circuit-dot"></div></div>
+        <div class="circuit-ring"><div class="circuit-dot"></div></div>
+        <div class="circuit-ring"><div class="circuit-dot"></div></div>
+        <div class="circuit-center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="float-badge b1">
+      <div class="badge-val">5yrs</div>
+      <div class="badge-desc">Industry Experience</div>
+    </div>
+    <div class="float-badge b2">
+      <div class="badge-val">24/7</div>
+      <div class="badge-desc">Support Coverage</div>
+    </div>
+  </div>
+
+  <div class="about-content reveal">
+    <div class="section-label">Who We Are</div>
+    <h2>Kanjoos with Costs.<br/>Ruthless with Quality.</h2>
+    <p>
+      Kanjoos Tech was built on a simple belief: world-class software doesn't require world-class agency rates. We're a lean team of senior engineers, AI researchers, and product thinkers who obsess over efficiency.
+    </p>
+    <p>
+      The name says it all — we're frugal with your budget, strategic with every rupee, and absolutely uncompromising on output quality. No fluff. No bloated teams. Just exceptional software.
+    </p>
+
+    <div class="about-pillars">
+      <div class="pillar">
+        <div class="pillar-icon">⚡</div>
+        <h4>AI-First Mindset</h4>
+        <p>Every solution is evaluated for AI augmentation from day one.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🎯</div>
+        <h4>Lean Execution</h4>
+        <p>Small expert teams move faster than large bloated ones.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🔒</div>
+        <h4>Enterprise-Grade</h4>
+        <p>Security, scalability, and compliance baked in from the start.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">📈</div>
+        <h4>ROI-Driven</h4>
+        <p>Every feature tied to a business outcome you can measure.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-header reveal">
+    <div class="section-label" style="justify-content:center">How We Work</div>
+    <h2>Our Process</h2>
+    <p class="process-desc">A battle-tested approach that delivers results on time and on budget — every single time.</p>
+  </div>
+
+  <div class="process-steps reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Discover</h3>
+      <p>Deep-dive into your business context, technical landscape, and success metrics to build a shared vision.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Architect</h3>
+      <p>Design the right solution — technology stack, AI components, integrations — with cost and scalability in mind.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Build</h3>
+      <p>Sprint-based delivery with weekly demos. You see real progress every week, no black boxes.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Launch & Grow</h3>
+      <p>Seamless deployment, monitoring, and ongoing optimization. We stay with you post-launch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2>Ready to build something <span>intelligent</span>?</h2>
+  <div class="cta-actions">
+    <a href="mailto:hello@kanjoos.tech" class="btn-dark">Start a Project</a>
+    <span class="cta-note">Free 30-min discovery call · No commitment</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-brand">
+    <span class="footer-logo">Kanjoos<span>.</span>tech</span>
+    <p class="footer-tagline">Intelligent software for ambitious businesses. AI-first. Value-obsessed. Results-guaranteed.</p>
+    <div class="footer-socials">
+      <a href="#" class="social-link">Li</a>
+      <a href="#" class="social-link">Tw</a>
+      <a href="#" class="social-link">Gh</a>
+      <a href="#" class="social-link">Yt</a>
+    </div>
+  </div>
+
+  <div class="footer-col">
+    <h4>Services</h4>
+    <ul>
+      <li><a href="#">Artificial Intelligence</a></li>
+      <li><a href="#">AI Applications</a></li>
+      <li><a href="#">Software Development</a></li>
+      <li><a href="#">Enterprise Apps</a></li>
+      <li><a href="#">Consulting</a></li>
+    </ul>
+  </div>
+
+  <div class="footer-col">
+    <h4>Company</h4>
+    <ul>
+      <li><a href="#">About Us</a></li>
+      <li><a href="#">Our Work</a></li>
+      <li><a href="#">Blog</a></li>
+      <li><a href="#">Careers</a></li>
+    </ul>
+  </div>
+
+  <div class="footer-col">
+    <h4>Contact</h4>
+    <ul>
+      <li><a href="mailto:hello@kanjoos.tech">hello@kanjoos.tech</a></li>
+      <li><a href="tel:+919999999999">+91 99999 99999</a></li>
+      <li><a href="#">Schedule a Call</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2024 Kanjoos Tech Pvt. Ltd. All rights reserved.</p>
+  <p>Made with <span>♥</span> and maximum efficiency</p>
+</div>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx-5+'px'; cursor.style.top = my-5+'px'; });
+  function animRing(){
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.left = rx+'px';
+    ring.style.top = ry+'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+  document.querySelectorAll('a,button,.service-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ring.style.transform='scale(1.8)';ring.style.borderColor='rgba(255,184,0,0.8)';});
+    el.addEventListener('mouseleave',()=>{ring.style.transform='scale(1)';ring.style.borderColor='rgba(255,184,0,0.4)';});
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if(e.isIntersecting) {
+        e.target.style.transitionDelay = (i * 0.05) + 's';
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
